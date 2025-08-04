@@ -11,7 +11,7 @@ from tensorflow.keras.preprocessing.sequence import pad_sequences
 from tensorflow.keras.callbacks import EarlyStopping
 
 # Load and preprocess data
-df = pd.read_csv("../dataset/spam.csv", encoding='latin-1')
+df = pd.read_csv("spam.csv", encoding='latin-1')
 df = df.rename(columns={'v1': 'label', 'v2': 'text'})
 df = df[['label', 'text']]
 df['label'] = df['label'].map({'ham': 0, 'spam': 1})
@@ -49,9 +49,10 @@ model.add(Dense(1, activation='sigmoid'))  # Binary classification
 
 model.compile(loss='binary_crossentropy', optimizer='adam', metrics=['accuracy'])
 
+early_stop = EarlyStopping(monitor='val_loss', patience=2, restore_best_weights=True)
 
-# Train model for all 15 epochs (no early stopping)
-model.fit(X_train, y_train, epochs=15, validation_split=0.1)
+# Train model
+model.fit(X_train, y_train, epochs=15, validation_split=0.1, callbacks=[early_stop])
 
 # Evaluate model
 loss, accuracy = model.evaluate(X_test, y_test)
